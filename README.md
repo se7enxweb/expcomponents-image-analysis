@@ -60,15 +60,17 @@ documents the result.
   handler reads EXIF data with `exif_read_data()` when the exif extension is
   loaded.
 
+- `ezcImageAnalysisAnalyzerTest::testImagemagickHandlerUnreadableFile` makes a
+  file unreadable with `chmod()`. Run as root, it skips with the message
+  "Running as root: file permissions are not enforced for root.", because root
+  can still read the file. Run as an ordinary user, as in CI, it runs and passes.
+
 ### Where problems could still come up
 
 - The ImageMagick handler depends on the installed `identify` binary; its
   output differs between ImageMagick versions.
 - The EXIF data returned by `exif_read_data()` depends on the exif extension
   and on the image; a missing or unusual tag is a typical source of warnings.
-- `ezcImageAnalysisAnalyzerTest::testImagemagickHandlerUnreadableFile` makes a
-  file unreadable with `chmod()`; run as root it fails on every PHP version
-  because root can still read the file. Run the suite as an ordinary user.
 - Code paths that the tests do not reach (rare image formats) are less proven.
 
 ### Finding a problem yourself
