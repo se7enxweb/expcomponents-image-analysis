@@ -31,7 +31,66 @@ composer update
 vendor/bin/phpunit
 ```
 
-The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4 and 8.5.
+The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
+
+## PHP 8.6 compatibility
+
+### Why it runs on PHP 8.6
+
+- The test suite was run on PHP 8.6 and 8.5 with `error_reporting=-1` and
+  `display_errors=1`, and every deprecation was counted: none comes from this
+  package's code.
+- Every file under `src/` and `tests/` passes `php -l` on PHP 7.4 (the oldest
+  version tested), 8.0 and 8.6.
+- The suite also passes on PHP 7.4, so the changes keep the old versions
+  working.
+- The GitHub Actions workflow runs the suite on PHP 7.4 to 8.6.
+
+### What changed for 8.6
+
+Nothing in the code needed to change: no deprecation from this package's code
+appears on PHP 8.5 or 8.6. This release adds PHP 8.6 to the CI matrix and
+documents the result.
+
+### PHP 8.5 and 8.6 changes relevant to this package
+
+- Implicitly nullable parameter types, `null` used as an array offset and the
+  backtick operator are deprecated; this package uses none of them.
+- The ImageMagick handler runs `identify` as an external program, and the PHP
+  handler reads EXIF data with `exif_read_data()` when the exif extension is
+  loaded.
+
+### Where problems could still come up
+
+- The ImageMagick handler depends on the installed `identify` binary; its
+  output differs between ImageMagick versions.
+- The EXIF data returned by `exif_read_data()` depends on the exif extension
+  and on the image; a missing or unusual tag is a typical source of warnings.
+- `ezcImageAnalysisAnalyzerTest::testImagemagickHandlerUnreadableFile` makes a
+  file unreadable with `chmod()`; run as root it fails on every PHP version
+  because root can still read the file. Run the suite as an ordinary user.
+- Code paths that the tests do not reach (rare image formats) are less proven.
+
+### Finding a problem yourself
+
+Run your code and the package tests with every notice shown, so that a
+deprecation is not hidden:
+
+```bash
+composer update
+php -d error_reporting=-1 -d display_errors=1 vendor/bin/phpunit
+```
+
+Any line starting with `Deprecated:` that names a file under `src/` of this
+package is a problem in this package; lines naming `vendor/` come from the test
+tools. In an application, set `error_reporting = E_ALL` and log or display
+`E_DEPRECATED` while you test on PHP 8.6.
+
+### Reporting an issue
+
+Open an issue at https://github.com/se7enxweb/expcomponents-image-analysis/issues with the
+PHP version (`php -v`), the operating system, the extensions involved
+(exif, ImageMagick and its version), the full message and a short script or image that reproduces it.
 
 ## License
 
