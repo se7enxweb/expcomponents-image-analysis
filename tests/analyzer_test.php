@@ -732,6 +732,18 @@ class ezcImageAnalysisAnalyzerTest extends ezcTestCase
         return new ezcImageAnalyzer( $file );
     }
 
+    /**
+     * Skips the test when it runs as root, who can read files whose
+     * permissions the test removed, so the expected failure never happens.
+     */
+    protected function skipIfRoot()
+    {
+        if ( function_exists( 'posix_geteuid' ) && posix_geteuid() === 0 )
+        {
+            $this->markTestSkipped( 'Running as root: file permissions are not enforced for root.' );
+        }
+    }
+
     public function testPropertiesGetInvalid()
     {
         $file = $this->basePath . $this->testFiles['svg'];
@@ -797,6 +809,7 @@ class ezcImageAnalysisAnalyzerTest extends ezcTestCase
 
     public function testImagemagickHandlerUnreadableFile()
     {
+        $this->skipIfRoot();
         $tempDir = $this->createTempDir( 'ezcImageAnalysisAnalyzerTest' );
         $fileName = $tempDir . "/test-unreadable.svg";
         $fileHandle = fopen( $fileName, "wb" );
